@@ -1,0 +1,56 @@
+# 專案設定檔：套件清單、開發工具設定都在這裡（角色等於前端的 package.json）
+#   uv sync       → 建立 .venv、安裝下面所有套件（含 dev），產生或更新 uv.lock
+#   uv run <指令> → 在 .venv 裡執行，不用手動啟用
+#   uv add <套件> → 加套件並更新 uv.lock
+# uv.lock 是鎖定檔（像 package-lock.json）：本機、CI、Docker 裝出來的版本完全一樣
+
+[project]
+name = "pilipala-backend"
+version = "0.1.0"
+description = "pilipala 的後端（FastAPI + SQLModel + Alembic）"
+# 和 .python-version、Dockerfile、CI 一致
+requires-python = ">=3.13"
+# 第 2 課只需要這些；其他套件到用到的那課再 uv add
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "sqlmodel",
+    "sqlalchemy[asyncio]",
+    "asyncpg",
+    "pydantic-settings",
+    "alembic",
+]
+
+# 開發時才需要的套件。Dockerfile 用 uv sync --no-dev 跳過，image 比較小
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+    "httpx",
+    "ruff",
+    "pyright>=1.1.414",
+]
+
+# ---------- ruff：linter + formatter ----------
+[tool.ruff]
+line-length = 100
+# 不寫 target-version：ruff 自己讀上面的 requires-python
+# 遷移檔是自動產生的，不檢查
+extend-exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+# E/W：PEP 8 風格   F：沒用到的 import、未定義的變數
+# I：import 排序    B：常見 bug 模式    UP：用新版 Python 語法
+select = ["E", "W", "F", "I", "B", "UP"]
+ignore = [
+    "E501",  # 行太長：中文註解常常超過
+    "B008",  # 參數預設值呼叫函式：FastAPI 的 Depends() 就是這樣用的
+]
+
+# ---------- pyright：型別檢查（角色等於前端的 tsc）----------
+[tool.pyright]
+pythonVersion = "3.13"
+typeCheckingMode = "standard"
+venvPath = "."
+venv = ".venv"
+exclude = [".venv", "migrations/versions"]
