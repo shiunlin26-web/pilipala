@@ -1,3 +1,3 @@
 export function HomePage() {
-  return <h1>pilipala</h1>;
+  return <h1>Pilipala</h1>;
 }
